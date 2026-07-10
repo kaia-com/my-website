@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>WIDE BALANCE</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link
+  href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css"
+  rel="stylesheet"
+/>
+<style>
+  :root {
+    --glass-bg: rgba(255, 255, 255, 0.28);
+    --glass-bg-strong: rgba(255, 255, 255, 0.5);
+    --glass-border: rgba(255, 255, 255, 0.55);
+    --glass-shadow: 0 8px 32px rgba(80, 80, 120, 0.18);
+    --ink: #4a4458;
+    --ink-soft: #7a748a;
+    --accent: #8a7cff;
+    --radius: 26px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body { height: 100%; }
+
+  body {
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo',
+      'Malgun Gothic', 'Segoe UI', system-ui, sans-serif;
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+    position: relative;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* 배경 크로스페이드 2개 레이어 */
+  .bg-layer {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    opacity: 0;
+    transition: opacity 1.6s ease;
+    background: linear-gradient(135deg, #ffd6e8, #ffe9d6);
+  }
+  .bg-layer.on { opacity: 1; }
+
+  .app {
+    width: 100%;
+    max-width: 440px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  /* 글래스 카드 공통 */
+  .glass {
+    background: var(--glass-bg);
+    backdrop-filter: blur(22px) saturate(140%);
+    -webkit-backdrop-filter: blur(22px) saturate(140%);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+    border-radius: var(--radius);
+  }
+
+  .title {
+    text-align: center;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    color: var(--ink);
+    text-shadow: 0 2px 8px rgba(255, 255, 255, 0.5);
+  }
+
+  /* 탭 */
+  .tabs {
+    display: flex;
+    gap: 6px;
+    padding: 6px;
+  }
+  .tab {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: var(--ink-soft);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 12px 8px;
+    border-radius: 18px;
+    cursor: pointer;
+    transition: background 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+  }
+  .tab.active {
+    background: var(--glass-bg-strong);
+    color: var(--ink);
+    box-shadow: 0 2px 10px rgba(80, 80, 120, 0.12);
+  }
+
+  /* 타이머 표시 */
+  .display-card { padding: 30px 24px 26px; text-align: center; }
+
+  .clock {
+    font-size: clamp(44px, 15vw, 68px);
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    color: var(--ink);
+    text-shadow: 0 2px 8px rgba(255, 255, 255, 0.5);
+  }
+  .clock .sep { opacity: 0.4; margin: 0 2px; }
+
+  .unit-row {
+    display: flex;
+    justify-content: center;
+    gap: clamp(38px, 15vw, 58px);
+    margin-top: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    letter-spacing: 0.02em;
+  }
+
+  .status {
+    margin-top: 16px;
+    min-height: 18px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-soft);
+  }
+  .status.done { color: var(--accent); font-weight: 700; }
+
+  /* 입력 영역 */
+  .controls { padding: 20px 22px 22px; }
+
+  .field-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  .inputs { display: flex; gap: 10px; align-items: center; }
+
+  input[type="time"],
+  input[type="number"] {
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--ink);
+    background: rgba(255, 255, 255, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 14px;
+    padding: 12px 10px;
+    width: 100%;
+    text-align: center;
+    outline: none;
+    transition: border 0.2s ease, background 0.2s ease;
+  }
+  input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  input:focus { border-color: var(--accent); background: rgba(255, 255, 255, 0.65); }
+
+  .dur-field { flex: 1; }
+  .dur-field span {
+    display: block;
+    text-align: center;
+    font-size: 11px;
+    color: var(--ink-soft);
+    margin-top: 5px;
+    font-weight: 600;
+  }
+
+  .btn-row { display: flex; gap: 10px; margin-top: 18px; }
+  .btn {
+    flex: 1;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 16px;
+    padding: 14px 10px;
+    cursor: pointer;
+    color: var(--ink);
+    background: rgba(255, 255, 255, 0.4);
+    transition: transform 0.12s ease, background 0.2s ease, box-shadow 0.2s ease;
+  }
+  .btn:active { transform: scale(0.96); }
+  .btn.primary {
+    background: linear-gradient(135deg, rgba(160, 145, 255, 0.85), rgba(255, 170, 210, 0.85));
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.4);
+    box-shadow: 0 6px 18px rgba(140, 120, 255, 0.35);
+  }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  /* 하단 버튼 (순서 정하기 / 인터뷰) */
+  .bottom-btns { display: flex; gap: 12px; }
+  .big-btn {
+    flex: 1;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+    padding: 18px 12px;
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    background: var(--glass-bg);
+    backdrop-filter: blur(22px) saturate(140%);
+    -webkit-backdrop-filter: blur(22px) saturate(140%);
+    box-shadow: var(--glass-shadow);
+    transition: transform 0.12s ease, box-shadow 0.2s ease;
+  }
+  .big-btn:active { transform: scale(0.98); }
+
+  /* 모달 */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(70, 68, 88, 0.28);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 16px;
+  }
+  .overlay.open { display: flex; }
+
+  .modal {
+    width: 100%;
+    max-width: 420px;
+    max-height: 92vh;
+    overflow-y: auto;
+    padding: 22px 20px 24px;
+    background: rgba(255, 255, 255, 0.55);
+    backdrop-filter: blur(28px) saturate(150%);
+    -webkit-backdrop-filter: blur(28px) saturate(150%);
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 12px 40px rgba(80, 80, 120, 0.28);
+    border-radius: var(--radius);
+  }
+
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .modal-head h2 { font-size: 17px; font-weight: 800; color: var(--ink); }
+  .close-x {
+    border: none;
+    background: rgba(255, 255, 255, 0.5);
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    font-size: 18px;
+    color: var(--ink-soft);
+    cursor: pointer;
+    line-height: 1;
+  }
+
+  /* 순서 결과 */
+  .order-result {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 2px 0 16px;
+    min-height: 10px;
+  }
+  .order-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    background: rgba(255, 255, 255, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    border-radius: 14px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+    animation: pop 0.35s ease both;
+  }
+  @keyframes pop {
+    from { opacity: 0; transform: translateY(8px) scale(0.98); }
+    to   { opacity: 1; transform: none; }
+  }
+  .order-num {
+    width: 28px; height: 28px;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 50%;
+    background: linear-gradient(135deg, rgba(160, 145, 255, 0.9), rgba(255, 170, 210, 0.9));
+    color: #fff;
+    font-weight: 800;
+    font-size: 14px;
+  }
+  .order-empty {
+    text-align: center;
+    color: var(--ink-soft);
+    font-size: 13px;
+    padding: 6px 0;
+  }
+
+  .opt-count {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin-bottom: 12px;
+  }
+  .opt-count button {
+    width: 34px; height: 34px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.6);
+    background: rgba(255,255,255,0.45);
+    font-size: 20px; font-weight: 700;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .opt-count button:disabled { opacity: 0.35; cursor: not-allowed; }
+  .opt-count span { font-size: 14px; font-weight: 600; color: var(--ink-soft); }
+
+  .opt-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+  .opt-list input {
+    font-size: 15px;
+    text-align: left;
+    padding: 11px 14px;
+  }
+  .dot {
+    display: inline-block;
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .opt-row { display: flex; align-items: center; gap: 10px; }
+  .opt-row input { flex: 1; }
+
+  /* 인터뷰(카메라) 전체 화면 */
+  .interview {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    display: none;
+    background: #1c1b22;
+  }
+  .interview.open { display: block; }
+  .interview video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scaleX(-1); /* 거울 모드 */
+  }
+  .iv-close {
+    position: absolute;
+    top: 20px; right: 20px;
+    z-index: 3;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    background: rgba(255, 255, 255, 0.22);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    color: #fff;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    padding: 10px 18px;
+    border-radius: 16px;
+    cursor: pointer;
+  }
+  .iv-msg {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: none;
+    flex-direction: column;
+    gap: 14px;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: #f2f0f7;
+    background: #1c1b22;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.7;
+    padding: 40px;
+    white-space: pre-line;
+  }
+  .iv-msg.show { display: flex; }
+  .iv-msg .ico { font-size: 40px; }
+  .iv-msg .retry {
+    margin-top: 6px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+    background: rgba(255, 255, 255, 0.85);
+    border: none;
+    padding: 11px 22px;
+    border-radius: 14px;
+    cursor: pointer;
+  }
+  /* 인터뷰 중 타이머 팝업 (좌측 하단) */
+  .iv-timer {
+    position: absolute;
+    left: 20px; bottom: 20px;
+    z-index: 3;
+    display: none;
+    padding: 14px 22px;
+    background: rgba(255, 255, 255, 0.42);
+    backdrop-filter: blur(20px) saturate(140%);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    border: 1px solid var(--glass-border);
+    border-radius: 18px;
+    box-shadow: var(--glass-shadow);
+  }
+  .iv-timer.show { display: block; }
+  .iv-timer .lbl {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    letter-spacing: 0.04em;
+  }
+  .iv-timer .val {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    margin-top: 2px;
+  }
+
+  /* 응원 문구 토스트 (우측 하단) */
+  .cheer {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    max-width: 300px;
+    padding: 15px 18px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--ink);
+    background: rgba(255, 255, 255, 0.45);
+    backdrop-filter: blur(20px) saturate(140%);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    border: 1px solid var(--glass-border);
+    border-radius: 18px;
+    box-shadow: var(--glass-shadow);
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+    z-index: 100;
+    pointer-events: none;
+  }
+  .cheer.show { opacity: 1; transform: translateY(0); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bg-layer { transition: opacity 0.3s ease; }
+  }
+</style>
+</head>
+<body>
+  <div class="bg-layer on" id="bgA"></div>
+  <div class="bg-layer" id="bgB"></div>
+
+  <div class="app">
+    <div class="title">WIDE BALANCE</div>
+
+    <!-- 탭 -->
+    <div class="glass tabs">
+      <button class="tab active" data-mode="target">목표 시각까지</button>
+      <button class="tab" data-mode="duration">남은 시간</button>
+    </div>
+
+    <!-- 표시 -->
+    <div class="glass display-card">
+      <div class="clock" id="clock">00<span class="sep">:</span>00<span class="sep">:</span>00</div>
+      <div class="unit-row"><span>시간</span><span>분</span><span>초</span></div>
+      <div class="status" id="status">시간을 설정하고 시작하세요</div>
+    </div>
+
+    <!-- 입력 -->
+    <div class="glass controls">
+      <!-- 목표시각 모드 -->
+      <div id="targetInputs">
+        <label class="field-label">몇 시까지?</label>
+        <div class="inputs">
+          <input type="time" id="targetTime" step="1" />
+        </div>
+      </div>
+
+      <!-- 남은시간 모드 -->
+      <div id="durationInputs" style="display:none">
+        <label class="field-label">타이머 설정</label>
+        <div class="inputs">
+          <div class="dur-field"><input type="number" id="durH" min="0" max="99" value="0" /><span>시간</span></div>
+          <div class="dur-field"><input type="number" id="durM" min="0" max="59" value="40" /><span>분</span></div>
+          <div class="dur-field"><input type="number" id="durS" min="0" max="59" value="0" /><span>초</span></div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn primary" id="startBtn">시작</button>
+        <button class="btn" id="pauseBtn" disabled>일시정지</button>
+        <button class="btn" id="resetBtn">리셋</button>
+      </div>
+    </div>
+
+    <!-- 하단 버튼 -->
+    <div class="bottom-btns">
+      <button class="big-btn" id="openOrder">🔀 순서 정하기</button>
+      <button class="big-btn" id="openInterview">🎥 인터뷰</button>
+    </div>
+  </div>
+
+  <!-- 응원 문구 토스트 -->
+  <div class="cheer" id="cheer"></div>
+
+  <!-- 순서 정하기 모달 -->
+  <div class="overlay" id="overlay">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>순서 정하기</h2>
+        <button class="close-x" id="closeOrder" aria-label="닫기">✕</button>
+      </div>
+
+      <div class="opt-count">
+        <button id="minusOpt">−</button>
+        <span id="optCountLabel">항목 4개</span>
+        <button id="plusOpt">+</button>
+      </div>
+
+      <div class="opt-list" id="optList"></div>
+
+      <div class="btn-row" style="margin-bottom:16px">
+        <button class="btn primary" id="shuffleBtn">🔀 순서 섞기</button>
+      </div>
+
+      <div class="order-result" id="orderResult">
+        <div class="order-empty">‘순서 섞기’를 누르면 무작위 순서가 나와요</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 인터뷰(카메라) 전체 화면 -->
+  <div class="interview" id="interview">
+    <video id="camVideo" autoplay playsinline muted></video>
+    <button class="iv-close" id="closeInterview">✕ 나가기</button>
+    <div class="iv-msg" id="camMsg">
+      <span class="ico">📷</span>
+      <span id="camMsgText"></span>
+      <button class="retry" id="camRetry">다시 시도</button>
+    </div>
+    <div class="iv-timer" id="ivTimer">
+      <div class="lbl">남은 시간</div>
+      <div class="val" id="ivClock">00:00:00</div>
+    </div>
+
+    <!-- 카메라 연결 방식 선택 -->
+    <div class="iv-msg" id="camChoice">
+      <span class="ico">🎥</span>
+      <span>카메라 연결 방식을 선택하세요</span>
+      <button class="retry" id="chooseLocal">💻 이 노트북 카메라 사용</button>
+      <button class="retry" id="chooseRemote">📱 휴대폰 카메라로 연결</button>
+    </div>
+
+    <!-- 휴대폰 연결 대기 화면 -->
+    <div class="iv-msg" id="camRemoteWait">
+      <span class="ico">📱</span>
+      <span>휴대폰에서 QR을 스캔하거나 아래 링크를 열어주세요</span>
+      <img id="camQr" alt="QR 코드" style="width:200px;height:200px;border-radius:14px;background:#fff;padding:10px" />
+      <span id="camLinkText" style="font-size:12px;word-break:break-all;opacity:0.85;max-width:320px"></span>
+      <button class="retry" id="camCopyLink">🔗 링크 복사</button>
+      <span id="camWaitStatus" style="font-size:13px;opacity:0.85">연결 대기 중...</span>
+      <button class="retry" id="camBackChoice">← 뒤로</button>
+    </div>
+  </div>
+
+  <!-- 휴대폰에서 ?cam=방ID 로 열었을 때 뜨는 카메라 송출 화면 -->
+  <div class="interview" id="senderView" style="z-index:75;">
+    <video id="senderVideo" autoplay playsinline muted style="transform:scaleX(-1)"></video>
+    <button class="iv-close" id="senderFlip" style="right:auto;left:20px;">🔄 카메라 전환</button>
+    <div class="iv-msg show" id="senderMsg">
+      <span class="ico">📱</span>
+      <span id="senderStatusText">카메라를 준비하는 중...</span>
+      <button class="retry" id="senderRetry" style="display:none">다시 시도</button>
+    </div>
+  </div>
+
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+<script>
+/* ============ 배경: 10분마다 파스텔 그라데이션 크로스페이드 ============ */
+const PALETTES = [
+  'linear-gradient(135deg, #ffd6e8, #ffe9d6)', // 피치·핑크
+  'linear-gradient(135deg, #e0d6ff, #d6e9ff)', // 라벤더·스카이
+  'linear-gradient(135deg, #d6ffe9, #d6f0ff)', // 민트·아쿠아
+  'linear-gradient(135deg, #fff3d6, #ffdfe0)', // 버터·로즈
+  'linear-gradient(135deg, #e8d6ff, #ffd6f2)', // 라일락·핑크
+  'linear-gradient(135deg, #d6f5ff, #e8d6ff)'  // 아이스·라벤더
+];
+const bgA = document.getElementById('bgA');
+const bgB = document.getElementById('bgB');
+let bgTopIsA = true;
+let currentPalette = 0;
+
+function setBackground(index) {
+  if (index === currentPalette) return;
+  currentPalette = index;
+  const grad = PALETTES[index % PALETTES.length];
+  const showing = bgTopIsA ? bgA : bgB;
+  const hidden = bgTopIsA ? bgB : bgA;
+  hidden.style.background = grad;
+  hidden.classList.add('on');
+  showing.classList.remove('on');
+  bgTopIsA = !bgTopIsA;
+}
+
+/* ============ 응원 문구 (10분마다 우측 하단) ============ */
+const cheerEl = document.getElementById('cheer');
+const CHEERS = [
+  '다솔이들 얼마 남지 않았어요, 남은 시간 파이팅!',
+  '다솔이들 조금만 더 힘내요, 거의 다 왔어요!',
+  '다솔이들 지금 이 순간도 잘 해내고 있어요!',
+  '다솔이들 집중력 최고! 끝까지 달려봐요',
+  '다솔이들 시간 관리 완벽해요, 멋져요!',
+  '다솔이들 페이스 좋아요, 이대로만 가요!',
+  '다솔이들 한 걸음씩, 잘하고 있어요',
+  '다솔이들 오늘도 최선을 다하는 모습 멋져요!',
+  '다솔이들 남은 시간도 힘내서 마무리해요',
+  '다솔이들 잘 버티고 있어요, 조금만 더!'
+];
+let cheerTimeout = null;
+
+function showCheer() {
+  const msg = CHEERS[Math.floor(Math.random() * CHEERS.length)];
+  cheerEl.textContent = msg;
+  cheerEl.classList.add('show');
+  clearTimeout(cheerTimeout);
+  cheerTimeout = setTimeout(() => cheerEl.classList.remove('show'), 10000);
+}
+
+/* ============ 타이머 엔진 ============ */
+const clockEl = document.getElementById('clock');
+const statusEl = document.getElementById('status');
+const startBtn = document.getElementById('startBtn');
+const pauseBtn = document.getElementById('pauseBtn');
+const resetBtn = document.getElementById('resetBtn');
+
+let mode = 'target';        // 'target' | 'duration'
+let endTimestamp = 0;       // 종료 목표 시각(ms)
+let remainAtPause = 0;      // 일시정지 시 남은 ms
+let ticking = null;
+let running = false;
+let paused = false;
+let lastBlock = null;       // 직전 10분 블록 (응원 문구 트리거용)
+
+function fmt(totalSec) {
+  totalSec = Math.max(0, Math.floor(totalSec));
+  const h = Math.floor(totalSec / 3600);
+  const m = Math.floor((totalSec % 3600) / 60);
+  const s = totalSec % 60;
+  const pad = n => String(n).padStart(2, '0');
+  return `${pad(h)}<span class="sep">:</span>${pad(m)}<span class="sep">:</span>${pad(s)}`;
+}
+
+function updateDisplay(remainMs) {
+  const sec = remainMs / 1000;
+  clockEl.innerHTML = fmt(sec);
+  // 10분(600초) 블록마다 배경 변경 + 응원 문구
+  const block = Math.floor(Math.max(0, sec) / 600);
+  setBackground(block % PALETTES.length);
+  if (running && lastBlock !== null && block !== lastBlock) {
+    showCheer();
+  }
+  lastBlock = block;
+  syncInterviewTimer();
+}
+
+function tick() {
+  const remain = endTimestamp - Date.now();
+  if (remain <= 0) {
+    finish();
+    return;
+  }
+  updateDisplay(remain);
+}
+
+function finish() {
+  clearInterval(ticking);
+  ticking = null;
+  running = false;
+  paused = false;
+  updateDisplay(0);
+  statusEl.textContent = '⏰ 시간이 다 됐어요!';
+  statusEl.classList.add('done');
+  startBtn.disabled = false;
+  pauseBtn.disabled = true;
+  startBtn.textContent = '시작';
+  beep();
+  flash();
+}
+
+function start() {
+  const resuming = paused;
+  let durationMs;
+  if (paused) {
+    durationMs = remainAtPause;
+  } else if (mode === 'target') {
+    const val = document.getElementById('targetTime').value;
+    if (!val) { statusEl.textContent = '목표 시각을 입력하세요'; return; }
+    const parts = val.split(':').map(Number);
+    const now = new Date();
+    const target = new Date();
+    target.setHours(parts[0], parts[1], parts[2] || 0, 0);
+    if (target <= now) target.setDate(target.getDate() + 1); // 이미 지났으면 내일로
+    durationMs = target - now;
+  } else {
+    const h = +document.getElementById('durH').value || 0;
+    const m = +document.getElementById('durM').value || 0;
+    const s = +document.getElementById('durS').value || 0;
+    durationMs = ((h * 3600) + (m * 60) + s) * 1000;
+    if (durationMs <= 0) { statusEl.textContent = '1초 이상 설정하세요'; return; }
+  }
+
+  endTimestamp = Date.now() + durationMs;
+  running = true;
+  paused = false;
+  if (!resuming) lastBlock = null;
+  statusEl.classList.remove('done');
+  statusEl.textContent = mode === 'target' ? '목표 시각까지 진행 중' : '타이머 진행 중';
+  startBtn.disabled = true;
+  startBtn.textContent = '진행 중';
+  pauseBtn.disabled = false;
+  pauseBtn.textContent = '일시정지';
+
+  tick();
+  ticking = setInterval(tick, 200);
+}
+
+function pause() {
+  if (!running) return;
+  if (!paused) {
+    remainAtPause = endTimestamp - Date.now();
+    clearInterval(ticking);
+    ticking = null;
+    paused = true;
+    running = false;
+    statusEl.textContent = '일시정지됨';
+    pauseBtn.textContent = '이어서';
+    startBtn.disabled = false;
+    startBtn.textContent = '재개';
+    if (typeof syncInterviewTimer === 'function') syncInterviewTimer();
+  }
+}
+
+function reset() {
+  clearInterval(ticking);
+  ticking = null;
+  running = false;
+  paused = false;
+  remainAtPause = 0;
+  lastBlock = null;
+  clockEl.innerHTML = fmt(0);
+  statusEl.classList.remove('done');
+  statusEl.textContent = '시간을 설정하고 시작하세요';
+  startBtn.disabled = false;
+  startBtn.textContent = '시작';
+  pauseBtn.disabled = true;
+  pauseBtn.textContent = '일시정지';
+  setBackground(0);
+  if (typeof syncInterviewTimer === 'function') syncInterviewTimer();
+}
+
+startBtn.addEventListener('click', start);
+pauseBtn.addEventListener('click', () => {
+  if (paused) start(); else pause();
+});
+resetBtn.addEventListener('click', reset);
+
+/* 탭 전환 */
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    mode = tab.dataset.mode;
+    document.getElementById('targetInputs').style.display = mode === 'target' ? 'block' : 'none';
+    document.getElementById('durationInputs').style.display = mode === 'duration' ? 'block' : 'none';
+    reset();
+  });
+});
+
+/* 완료 효과 */
+function beep() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    [0, 0.25, 0.5].forEach(delay => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.type = 'sine';
+      osc.frequency.value = 880;
+      const t = ctx.currentTime + delay;
+      gain.gain.setValueAtTime(0.001, t);
+      gain.gain.exponentialRampToValueAtTime(0.25, t + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+      osc.start(t); osc.stop(t + 0.22);
+    });
+  } catch (e) {}
+}
+function flash() {
+  const app = document.querySelector('.display-card');
+  app.animate(
+    [{ transform: 'scale(1)' }, { transform: 'scale(1.04)' }, { transform: 'scale(1)' }],
+    { duration: 400, iterations: 3 }
+  );
+}
+
+/* 초기 배경 세팅 */
+bgA.style.background = PALETTES[0];
+
+/* ============ 순서 정하기 ============ */
+const overlay = document.getElementById('overlay');
+const optList = document.getElementById('optList');
+const optCountLabel = document.getElementById('optCountLabel');
+const minusOpt = document.getElementById('minusOpt');
+const plusOpt = document.getElementById('plusOpt');
+const shuffleBtn = document.getElementById('shuffleBtn');
+const orderResult = document.getElementById('orderResult');
+
+const DOT_COLORS = [
+  '#ffb3c7', '#ffd6a0', '#fff1a0', '#c7f5b3',
+  '#a0e8ff', '#b3c7ff', '#d6b3ff', '#ffb3ec',
+  '#a0ffe0', '#ffc7b3'
+];
+let items = ['1조', '2조', '3조', '4조', '5조', '6조', '7조', '8조'];
+
+function renderItemInputs() {
+  optCountLabel.textContent = `항목 ${items.length}개`;
+  minusOpt.disabled = items.length <= 2;
+  plusOpt.disabled = items.length >= 10;
+  optList.innerHTML = '';
+  items.forEach((val, i) => {
+    const row = document.createElement('div');
+    row.className = 'opt-row';
+    const dot = document.createElement('span');
+    dot.className = 'dot';
+    dot.style.background = DOT_COLORS[i % DOT_COLORS.length];
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.value = val;
+    input.placeholder = `${i + 1}조`;
+    input.addEventListener('input', e => { items[i] = e.target.value; });
+    row.appendChild(dot);
+    row.appendChild(input);
+    optList.appendChild(row);
+  });
+}
+
+function shuffleOrder() {
+  // 빈 칸은 기본 이름으로 채움
+  const arr = items.map((v, i) => (v.trim() || `${i + 1}조`));
+  // Fisher–Yates
+  for (let k = arr.length - 1; k > 0; k--) {
+    const j = Math.floor(Math.random() * (k + 1));
+    [arr[k], arr[j]] = [arr[j], arr[k]];
+  }
+  orderResult.innerHTML = '';
+  arr.forEach((name, idx) => {
+    const row = document.createElement('div');
+    row.className = 'order-item';
+    row.style.animationDelay = (idx * 0.06) + 's';
+    const num = document.createElement('span');
+    num.className = 'order-num';
+    num.textContent = idx + 1;
+    const label = document.createElement('span');
+    label.textContent = name;
+    row.appendChild(num);
+    row.appendChild(label);
+    orderResult.appendChild(row);
+  });
+}
+
+minusOpt.addEventListener('click', () => {
+  if (items.length > 2) { items.pop(); renderItemInputs(); }
+});
+plusOpt.addEventListener('click', () => {
+  if (items.length < 10) { items.push(`${items.length + 1}조`); renderItemInputs(); }
+});
+shuffleBtn.addEventListener('click', shuffleOrder);
+
+document.getElementById('openOrder').addEventListener('click', () => {
+  overlay.classList.add('open');
+  renderItemInputs();
+});
+document.getElementById('closeOrder').addEventListener('click', () => {
+  overlay.classList.remove('open');
+});
+overlay.addEventListener('click', e => {
+  if (e.target === overlay) overlay.classList.remove('open');
+});
+
+renderItemInputs();
+
+/* ============ 인터뷰 (내장 카메라 전체 화면) ============ */
+const interviewEl = document.getElementById('interview');
+const camVideo = document.getElementById('camVideo');
+const camMsg = document.getElementById('camMsg');
+const camMsgText = document.getElementById('camMsgText');
+const camRetry = document.getElementById('camRetry');
+const ivTimer = document.getElementById('ivTimer');
+const ivClock = document.getElementById('ivClock');
+let camStream = null;
+let interviewOpen = false;
+let camMode = 'local'; // 'local' | 'remote'
+let peer = null;
+let mediaConn = null;
+
+const camChoice = document.getElementById('camChoice');
+const camRemoteWait = document.getElementById('camRemoteWait');
+const camQr = document.getElementById('camQr');
+const camLinkText = document.getElementById('camLinkText');
+const camWaitStatus = document.getElementById('camWaitStatus');
+
+// 미리보기 창(iframe) 안에서 실행 중인지 확인
+const inIframe = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
+
+// 인터뷰 중 좌측 하단 타이머 팝업 갱신
+function syncInterviewTimer() {
+  if (!interviewOpen) return;
+  if (running || paused) {
+    ivTimer.classList.add('show');
+    const remain = paused ? remainAtPause : (endTimestamp - Date.now());
+    ivClock.innerHTML = fmt(Math.max(0, remain) / 1000);
+  } else {
+    ivTimer.classList.remove('show');
+  }
+}
+
+function hideAllCamPanels() {
+  camChoice.classList.remove('show');
+  camRemoteWait.classList.remove('show');
+  camMsg.classList.remove('show');
+}
+
+function showChoicePanel() {
+  hideAllCamPanels();
+  camChoice.classList.add('show');
+}
+
+function showCamError(text) {
+  hideAllCamPanels();
+  camMsgText.textContent = text;
+  camMsg.classList.add('show');
+}
+
+function teardownPeer() {
+  if (mediaConn) { try { mediaConn.close(); } catch (e) {} mediaConn = null; }
+  if (peer) { try { peer.destroy(); } catch (e) {} peer = null; }
+}
+
+/* 휴대폰 카메라로 연결: QR/링크 발급 후 대기 */
+function startRemoteWait() {
+  camMode = 'remote';
+  teardownPeer();
+  hideAllCamPanels();
+  camRemoteWait.classList.add('show');
+  camWaitStatus.textContent = '연결 준비 중...';
+
+  const roomId = 'wb-' + Math.random().toString(36).slice(2, 8);
+  const baseUrl = location.href.split('?')[0].split('#')[0];
+  const link = `${baseUrl}?cam=${roomId}`;
+  camLinkText.textContent = link;
+  camQr.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(link)}`;
+
+  if (typeof Peer === 'undefined') {
+    showCamError('연결 라이브러리를 불러오지 못했습니다.\n인터넷 연결을 확인한 뒤 다시 시도해 주세요.');
+    return;
+  }
+
+  peer = new Peer(roomId);
+  peer.on('open', () => {
+    camWaitStatus.textContent = '휴대폰 연결을 기다리는 중...';
+  });
+  peer.on('call', (call) => {
+    mediaConn = call;
+    call.answer(); // 노트북은 영상을 보내지 않고 받기만 함
+    call.on('stream', (remoteStream) => {
+      hideAllCamPanels();
+      camVideo.style.transform = 'none'; // 휴대폰 영상은 좌우반전 안 함
+      camVideo.srcObject = remoteStream;
+    });
+    call.on('close', () => {
+      camVideo.srcObject = null;
+      showCamError('휴대폰 연결이 끊어졌어요.\n다시 연결해 주세요.');
+    });
+  });
+  peer.on('error', (err) => {
+    showCamError('연결 서버 오류가 발생했어요. (' + err.type + ')\n다시 시도해 주세요.');
+  });
+}
+
+document.getElementById('chooseLocal').addEventListener('click', () => {
+  camMode = 'local';
+  teardownPeer();
+  hideAllCamPanels();
+  camVideo.style.transform = 'scaleX(-1)';
+  startCamera();
+});
+document.getElementById('chooseRemote').addEventListener('click', startRemoteWait);
+document.getElementById('camBackChoice').addEventListener('click', () => {
+  teardownPeer();
+  camVideo.srcObject = null;
+  showChoicePanel();
+});
+document.getElementById('camCopyLink').addEventListener('click', () => {
+  const link = camLinkText.textContent;
+  if (navigator.clipboard && link) {
+    navigator.clipboard.writeText(link)
+      .then(() => { camWaitStatus.textContent = '링크가 복사됐어요. 연결 대기 중...'; })
+      .catch(() => {});
+  }
+});
+
+async function startCamera() {
+  camMsg.classList.remove('show');
+  // 보안 컨텍스트 / API 지원 확인
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    if (inIframe) {
+      showCamError('미리보기 창에서는 보안 정책상 카메라를 사용할 수 없습니다.\n이 HTML 파일을 다운로드해 브라우저에서 직접 열면 카메라가 작동합니다.');
+    } else {
+      showCamError('이 환경에서는 카메라 API를 쓸 수 없습니다.\nhttps 주소이거나 파일을 브라우저에서 직접 연 상태여야 합니다.');
+    }
+    return;
+  }
+  try {
+    camStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+    camVideo.srcObject = camStream;
+    camMsg.classList.remove('show');
+  } catch (err) {
+    if (inIframe) {
+      showCamError('미리보기 창에서는 보안 정책상 카메라를 사용할 수 없습니다.\n이 HTML 파일을 다운로드해 브라우저에서 직접 열면 카메라가 작동합니다.');
+    } else if (err.name === 'NotAllowedError' || err.name === 'SecurityError') {
+      showCamError('카메라 권한이 차단되어 있습니다.\n주소창의 카메라 아이콘에서 “허용”으로 바꾼 뒤 다시 시도해 주세요.');
+    } else if (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError') {
+      showCamError('연결된 카메라를 찾을 수 없습니다.\n노트북 카메라가 켜져 있는지 확인해 주세요.');
+    } else if (err.name === 'NotReadableError') {
+      showCamError('다른 프로그램(줌·팀즈 등)이 카메라를 사용 중입니다.\n해당 프로그램을 닫고 다시 시도해 주세요.');
+    } else {
+      showCamError('카메라를 열 수 없습니다. (' + err.name + ')');
+    }
+  }
+}
+
+function openInterview() {
+  interviewOpen = true;
+  interviewEl.classList.add('open');
+  // 응원 문구가 전체화면에서도 보이도록 인터뷰 화면 안으로 이동
+  interviewEl.appendChild(cheerEl);
+  syncInterviewTimer();
+
+  // 브라우저 전체화면 시도 (지원 안 되면 무시)
+  if (interviewEl.requestFullscreen) {
+    interviewEl.requestFullscreen().catch(() => {});
+  }
+  showChoicePanel();
+}
+
+function closeInterview() {
+  interviewOpen = false;
+  interviewEl.classList.remove('open');
+  ivTimer.classList.remove('show');
+  // 응원 문구 원위치로
+  document.body.appendChild(cheerEl);
+  teardownPeer();
+  if (camStream) {
+    camStream.getTracks().forEach(t => t.stop());
+    camStream = null;
+  }
+  camVideo.srcObject = null;
+  camVideo.style.transform = 'scaleX(-1)';
+  hideAllCamPanels();
+  if (document.fullscreenElement) {
+    document.exitFullscreen().catch(() => {});
+  }
+}
+
+camRetry.addEventListener('click', () => {
+  if (camMode === 'remote') startRemoteWait(); else startCamera();
+});
+document.getElementById('openInterview').addEventListener('click', openInterview);
+document.getElementById('closeInterview').addEventListener('click', closeInterview);
+
+/* ============ 휴대폰 송출 모드 (?cam=방ID 로 접속했을 때) ============ */
+function initSenderMode(roomId) {
+  document.querySelector('.app').style.display = 'none';
+  cheerEl.style.display = 'none';
+
+  const senderView = document.getElementById('senderView');
+  const senderVideo = document.getElementById('senderVideo');
+  const senderMsg = document.getElementById('senderMsg');
+  const senderStatusText = document.getElementById('senderStatusText');
+  const senderRetry = document.getElementById('senderRetry');
+  const senderFlip = document.getElementById('senderFlip');
+
+  senderView.classList.add('open');
+  if (senderView.requestFullscreen) senderView.requestFullscreen().catch(() => {});
+
+  let facing = 'environment'; // 기본은 후면 카메라
+  let localStream = null;
+  let sPeer = null;
+
+  function setStatus(text, showRetry) {
+    senderStatusText.textContent = text;
+    senderRetry.style.display = showRetry ? 'inline-block' : 'none';
+    senderMsg.classList.add('show');
+  }
+
+  async function openSenderCamera() {
+    setStatus('카메라를 준비하는 중...', false);
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      setStatus('카메라를 쓰려면 https 주소로 열어야 해요.\n(주소가 http로 시작하면 카메라가 막혀요)', false);
+      return;
+    }
+    try {
+      if (localStream) localStream.getTracks().forEach(t => t.stop());
+      localStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: facing },
+        audio: false
+      });
+      senderVideo.srcObject = localStream;
+      senderVideo.style.transform = facing === 'user' ? 'scaleX(-1)' : 'none';
+      connectToViewer();
+    } catch (err) {
+      setStatus('카메라를 열 수 없어요. (' + err.name + ')', true);
+    }
+  }
+
+  function connectToViewer() {
+    if (typeof Peer === 'undefined') {
+      setStatus('연결 라이브러리를 불러오지 못했어요.\n인터넷 연결을 확인해 주세요.', true);
+      return;
+    }
+    setStatus('노트북에 연결하는 중...', false);
+    sPeer = new Peer();
+    sPeer.on('open', () => {
+      const call = sPeer.call(roomId, localStream);
+      call.on('close', () => setStatus('연결이 끊어졌어요. 새로고침 후 다시 열어주세요.', false));
+      call.on('error', () => setStatus('연결 중 오류가 발생했어요.', true));
+      setTimeout(() => senderMsg.classList.remove('show'), 1200);
+    });
+    sPeer.on('error', (err) => {
+      setStatus('연결 서버 오류가 발생했어요. (' + err.type + ')\n노트북 화면의 QR을 다시 스캔해 주세요.', true);
+    });
+  }
+
+  senderRetry.addEventListener('click', openSenderCamera);
+  senderFlip.addEventListener('click', () => {
+    facing = facing === 'environment' ? 'user' : 'environment';
+    openSenderCamera();
+  });
+
+  openSenderCamera();
+}
+
+(function checkSenderMode() {
+  const params = new URLSearchParams(location.search);
+  const roomId = params.get('cam');
+  if (roomId) initSenderMode(roomId);
+})();
+</script>
+</body>
+</html>
